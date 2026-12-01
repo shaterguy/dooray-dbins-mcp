@@ -97,7 +97,16 @@ test("fixed service configuration cannot be overridden by environment", () => {
   assert.equal(config.caldavServerUrl, "https://caldav.dooray.co.kr");
   assert.equal(config.timezone, "Asia/Seoul");
   assert.equal(config.secrets.doorayApiToken, "abcdefghijklmnop");
-  assert.deepEqual(SECRET_ENV_KEYS, ["MCP_PATH_TOKEN", "DOORAY_USERNAME", "DOORAY_PASSWORD", "DOORAY_API_TOKEN"]);
+  assert.deepEqual(SECRET_ENV_KEYS, ["MCP_PATH_TOKEN", "DOORAY_USERNAME", "DOORAY_PASSWORD", "DOORAY_API_TOKEN", "DOORAY_CARDDAV_PASSWORD"]);
+});
+
+test("CardDAV optionally uses its own app password while CalDAV keeps its password", () => {
+  const separate = loadConfig({ ...VALID_ENV, DOORAY_CARDDAV_PASSWORD: "address-book-fixture" });
+  assert.equal(separate.secrets.carddavPassword, "address-book-fixture");
+  assert.equal(separate.secrets.caldavPassword, VALID_ENV.DOORAY_PASSWORD);
+  for (const env of [VALID_ENV, { ...VALID_ENV, DOORAY_CARDDAV_PASSWORD: "" }]) {
+    assert.equal(loadConfig(env).secrets.carddavPassword, VALID_ENV.DOORAY_PASSWORD);
+  }
 });
 
 test("upstream timeout budgets remain below the Vercel function limit", async () => {

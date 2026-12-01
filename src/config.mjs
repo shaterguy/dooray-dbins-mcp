@@ -14,16 +14,16 @@ export const FIXED_CONFIG = Object.freeze({
   maxCardDavVCardBytes: 512 * 1024,
 });
 
+const requiredCredentialKeys = Object.freeze(["DOORAY_USERNAME", "DOORAY_PASSWORD", "DOORAY_API_TOKEN"]);
+
 export const SECRET_ENV_KEYS = Object.freeze([
   "MCP_PATH_TOKEN",
-  "DOORAY_USERNAME",
-  "DOORAY_PASSWORD",
-  "DOORAY_API_TOKEN",
+  ...requiredCredentialKeys,
+  "DOORAY_CARDDAV_PASSWORD",
 ]);
 
 export const LEGACY_PATH_TOKEN_ENV_KEY = "MCP_ACCESS_TOKEN";
 
-const requiredCredentialKeys = SECRET_ENV_KEYS.slice(1);
 
 export class ConfigurationError extends Error {
   constructor(missingKeys) {
@@ -115,6 +115,7 @@ export function loadConfig(env = process.env) {
       doorayPassword: env.DOORAY_PASSWORD,
       caldavUsername: env.DOORAY_USERNAME,
       caldavPassword: env.DOORAY_PASSWORD,
+      carddavPassword: env.DOORAY_CARDDAV_PASSWORD || env.DOORAY_PASSWORD,
       doorayApiToken: dooray.apiToken,
     }),
     dooray,

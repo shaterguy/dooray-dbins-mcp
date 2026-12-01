@@ -56,7 +56,7 @@ function sourceList(source = "all") {
 
 function sourceCredentials(config, source) {
   const username = String(config.secrets?.caldavUsername || "");
-  const password = String(config.secrets?.caldavPassword || "");
+  const password = String(config.secrets?.carddavPassword ?? config.secrets?.caldavPassword ?? "");
   return {
     source,
     baseUrl: CARDDAV_ORIGINS[source],
@@ -72,7 +72,7 @@ function sourceCredentials(config, source) {
 function ensureConfigured(config, source) {
   const credentials = sourceCredentials(config, source);
   if (!credentials.username || !credentials.password) {
-    throw new AppError("CARDDAV_NOT_CONFIGURED", "The shared Dooray credentials are not configured.");
+    throw new AppError("CARDDAV_NOT_CONFIGURED", "The Dooray address book credentials are not configured.");
   }
   return credentials;
 }
@@ -326,9 +326,7 @@ async function discoverSources(config, source, diagnostics) {
 }
 
 export function cardDavStatus(config) {
-  const username = config.secrets?.caldavUsername || "";
-  const password = config.secrets?.caldavPassword || "";
-  return username && password ? "configured" : "unconfigured";
+  return sourceCredentials(config, "personal").status;
 }
 
 export async function checkCardDav(config, source) {

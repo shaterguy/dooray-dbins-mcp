@@ -25,6 +25,7 @@ const config = Object.freeze({
     doorayPassword: process.env.DOORAY_PASSWORD || "",
     caldavUsername: process.env.DOORAY_USERNAME || "",
     caldavPassword: process.env.DOORAY_PASSWORD || "",
+    carddavPassword: process.env.DOORAY_CARDDAV_PASSWORD || process.env.DOORAY_PASSWORD || "",
     doorayApiToken: (process.env.DOORAY_API_TOKEN || "").trim(),
   }),
   dooray: Object.freeze({

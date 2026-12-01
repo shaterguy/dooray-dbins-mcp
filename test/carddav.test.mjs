@@ -192,6 +192,20 @@ test("DAV request enforces HTTPS same-origin and sends only the read method requ
   globalThis.fetch = originalFetch;
 });
 
+test("both address book sources send the selected CardDAV password on every request", async (t) => {
+  t.after(() => { globalThis.fetch = originalFetch; });
+  for (const dedicated of [undefined, "address-book-fixture"]) {
+    const calls = installFetch();
+    const secrets = { ...config.secrets, carddavPassword: dedicated };
+    const result = await listAddressBooks({ ...config, secrets }, { source: "all" });
+    assert.deepEqual(result.sources.map(({ status }) => status), ["ok", "ok"]);
+    assert.deepEqual(new Set(calls.map(({ origin }) => origin)), new Set(Object.values(CARDDAV_ORIGINS)));
+    const password = dedicated ?? config.secrets.caldavPassword;
+    const expected = "Basic " + Buffer.from(config.secrets.caldavUsername + ":" + password).toString("base64");
+    assert.ok(calls.every(({ authorization }) => authorization === expected));
+  }
+});
+
 test("personal discovery and search use bounded read-only CardDAV requests", async () => {
   const calls = installFetch();
   const listed = await listAddressBooks(config, { source: "personal" });
